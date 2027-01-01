@@ -1,0 +1,6 @@
+/* Compléments propres à l'interface CSR ; le style commun vient de /css/style.css. */
+.chargement { padding: 3rem 1rem; text-align: center; color: var(--encre-douce); }
+.zone-messages { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 2000; display: grid; gap: .5rem; max-width: min(420px, calc(100vw - 2.5rem)); }
+.zone-messages .alert { margin: 0; box-shadow: var(--ombre); }
+.menu-lien { width: 100%; }
+.formulaire .aide { margin-top: .3rem; }
