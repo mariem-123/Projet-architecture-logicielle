@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--/* Gabarit commun. Chaque page l'appelle avec son titre et son élément <main>. */-->
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(titre, contenu)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${titre} · Gestion des stages|">Gestion des stages</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<div class="application">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <div class="zone-principale">
+        <header th:replace="~{fragments/navbar :: navbar}"></header>
+        <div class="contenu" id="contenu">
+            <div th:replace="~{fragments/messages :: flash}"></div>
+            <main th:replace="${contenu}"></main>
+        </div>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/confirmation :: suppression}"></div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

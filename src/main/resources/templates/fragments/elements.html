@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Petits éléments réutilisés dans toutes les pages. */-->
+
+<span class="badge-statut" th:fragment="badge(statut)"
+      th:classappend="${statut != null} ? |badge-${statut.couleur}| : 'badge-neutre'">
+    <i class="bi" th:classappend="${statut != null} ? ${statut.icone} : 'bi-dash-circle'" aria-hidden="true"></i>
+    <span th:text="${statut != null} ? ${statut.libelle} : 'Sans stage'">Statut</span>
+</span>
+
+<div class="avancement" th:fragment="avancement(valeur)">
+    <div class="progress" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="100"
+         th:aria-valuenow="${valeur}">
+        <div class="progress-bar" th:style="|width: ${valeur}%|"></div>
+    </div>
+    <span th:text="|${valeur} %|">0 %</span>
+</div>
+
+<!--/* Boutons d'une ligne de tableau. */-->
+<div class="actions-ligne" th:fragment="actions(url, nom, details)">
+    <a class="btn btn-icone" th:if="${details}" th:href="@{${url}}" title="Voir" th:aria-label="|Voir ${nom}|">
+        <i class="bi bi-eye" aria-hidden="true"></i>
+    </a>
+    <a class="btn btn-icone" th:href="@{|${url}/modifier|}" title="Modifier" th:aria-label="|Modifier ${nom}|">
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+    </a>
+    <button class="btn btn-icone btn-icone-danger" type="button" title="Supprimer"
+            th:aria-label="|Supprimer ${nom}|" data-bs-toggle="modal" data-bs-target="#confirmationSuppression"
+            th:data-url="@{|${url}/supprimer|}" th:data-nom="${nom}">
+        <i class="bi bi-trash" aria-hidden="true"></i>
+    </button>
+</div>
+
+<!--/* Boutons d'une page de détails. */-->
+<th:block th:fragment="actionsDetails(url, nom)">
+    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal"
+            data-bs-target="#confirmationSuppression" th:data-url="@{|${url}/supprimer|}" th:data-nom="${nom}">
+        <i class="bi bi-trash" aria-hidden="true"></i> Supprimer
+    </button>
+    <a class="btn btn-primary" th:href="@{|${url}/modifier|}">
+        <i class="bi bi-pencil" aria-hidden="true"></i> Modifier
+    </a>
+</th:block>
+
+<!--/* Menu de changement de statut : un bouton de formulaire par statut. */-->
+<div class="dropdown" th:fragment="menuStatut(url, statuts, actuel)">
+    <button class="btn-statut" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+            data-bs-popper-config='{"strategy":"fixed"}' title="Changer le statut">
+        <span th:replace="~{:: badge(${actuel})}"></span>
+        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+    </button>
+    <form class="dropdown-menu" method="post" th:action="@{|${url}/statut|}">
+        <button class="dropdown-item" type="submit" name="statut" th:each="s : ${statuts}" th:value="${s.name()}"
+                th:disabled="${s == actuel}">
+            <i class="bi me-2" th:classappend="${s.icone}" aria-hidden="true"></i>
+            <span th:text="${s.libelle}">Statut</span>
+        </button>
+    </form>
+</div>
+
+<!--/* Tableau de stages des pages de détails (étudiant, enseignant, entreprise). */-->
+<div class="carte" th:fragment="tableauStages(titre, stages, messageVide)">
+    <h2 class="carte-titre" th:text="${titre}">Stages</h2>
+    <p class="vide-court" th:if="${#lists.isEmpty(stages)}" th:text="${messageVide}">Aucun stage.</p>
+    <table class="table tableau" th:unless="${#lists.isEmpty(stages)}">
+        <thead>
+        <tr><th>Stage</th><th>Étudiant</th><th>Entreprise</th><th>Avancement</th><th>Statut</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${stages}">
+            <td data-label="Stage"><a class="lien-fort" th:href="@{/stages/{id}(id=${s.id})}" th:text="${s.titre}">Titre</a></td>
+            <td data-label="Étudiant" th:text="${s.etudiantNom}">Nom</td>
+            <td data-label="Entreprise" th:text="${s.entrepriseNom}">Entreprise</td>
+            <td data-label="Avancement"><div th:replace="~{:: avancement(${s.progression})}"></div></td>
+            <td data-label="Statut"><span th:replace="~{:: badge(${s.statut})}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<ol class="chronologie" th:fragment="chronologie(evenements, avecLien)">
+    <li th:each="e : ${evenements}">
+        <span class="chronologie-icone"><i class="bi" th:classappend="${e.icone}" aria-hidden="true"></i></span>
+        <div>
+            <a class="lien-fort" th:if="${avecLien}" th:href="@{/stages/{id}/suivi(id=${e.stageId})}"
+               th:text="${e.titre}">Titre</a>
+            <strong th:unless="${avecLien}" th:text="${e.titre}">Titre</strong>
+            <p th:text="${e.description}">Description</p>
+            <time th:datetime="${e.date}" th:text="${#temporals.format(e.date, 'd MMMM yyyy')}">Date</time>
+        </div>
+    </li>
+</ol>
+</body>
+</html>

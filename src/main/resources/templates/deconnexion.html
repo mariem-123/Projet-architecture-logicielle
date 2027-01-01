@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Déconnexion · Gestion des stages</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo.svg}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="page-seule">
+<main class="carte page-message">
+    <img th:src="@{/images/logo.svg}" alt="" width="56" height="56">
+    <h1>Vous êtes déconnecté</h1>
+    <p>Démonstration : aucun compte réel n’est utilisé pour le moment.</p>
+    <a class="btn btn-primary" th:href="@{/dashboard}">Revenir à l’application</a>
+</main>
+</body>
+</html>

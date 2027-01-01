@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page((${idModifie} ? 'Modifier le stage' : 'Ajouter un stage'), ~{::main})}">
+<body>
+<main>
+    <th:block th:with="retour=${idModifie} ? @{/stages/{id}(id=${idModifie})} : @{/stages}">
+    <div th:replace="~{fragments/page-header :: entete((${idModifie} ? 'Modifier le stage' : 'Ajouter un stage'), 'Les champs marqués d’un astérisque sont obligatoires.',
+        ${retour}, ~{})}"></div>
+
+    <form class="carte formulaire" method="post" th:object="${form}"
+          th:action="${idModifie} ? @{/stages/{id}/modifier(id=${idModifie})} : @{/stages/ajouter}">
+        <div th:replace="~{fragments/formulaire :: erreurs}"></div>
+        <div class="row g-3">
+            <div class="col-12">
+                <div th:replace="~{fragments/formulaire :: champ('titre', 'Titre du stage', 'text', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: liste('etudiantId', 'Étudiant', ${etudiants}, true)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: liste('entrepriseId', 'Entreprise d’accueil', ${entreprises}, true)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: liste('enseignantId', 'Enseignant encadrant', ${enseignants}, false)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: listeStatuts('statut', 'Statut', ${statuts}, true)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('dateDebut', 'Date de début', 'date', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('dateFin', 'Date de fin', 'date', true, '')}"></div>
+                <div th:replace="~{fragments/formulaire :: erreurLiee('periodeValide')}"></div>
+            </div>
+            <div class="col-12">
+                <div th:replace="~{fragments/formulaire :: zone('description', 'Description', true, 'Missions et objectifs du stage')}"></div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/formulaire :: boutons(${retour}, 'Enregistrer')}"></div>
+    </form>
+    </th:block>
+</main>
+</body>
+</html>

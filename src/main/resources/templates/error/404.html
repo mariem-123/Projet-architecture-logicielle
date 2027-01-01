@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Page introuvable', ~{::main})}">
+<body>
+<main>
+    <section class="page-message">
+        <p class="page-message-code">404</p>
+        <h1>Page introuvable</h1>
+        <p>Cette page n’existe pas ou l’élément demandé a été supprimé.</p>
+        <a class="btn btn-primary" th:href="@{/dashboard}">Revenir au tableau de bord</a>
+    </section>
+</main>
+</body>
+</html>

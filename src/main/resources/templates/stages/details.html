@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page(${stage.titre}, ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-outline-primary" th:href="@{/stages/{id}/suivi(id=${stage.id})}">
+                <i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Voir le suivi</a>
+            <th:block th:replace="~{fragments/elements :: actionsDetails(|/stages/${stage.id}|, ${stage.titre})}"></th:block>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete(${stage.titre}, |Stage de ${stage.etudiantNom}|,
+        @{/stages}, ~{::actions})}"></div>
+    <section class="carte">
+        <h2 class="carte-titre">Informations</h2>
+        <dl class="fiche">
+            <div><dt>Étudiant</dt><dd><a th:href="@{/etudiants/{id}(id=${stage.etudiantId})}" th:text="${stage.etudiantNom}">Étudiant</a></dd></div>
+            <div><dt>Entreprise d’accueil</dt><dd><a th:href="@{/entreprises/{id}(id=${stage.entrepriseId})}" th:text="${stage.entrepriseNom}">Entreprise</a></dd></div>
+            <div><dt>Encadrant</dt><dd>
+                <a th:if="${stage.enseignantId}" th:href="@{/enseignants/{id}(id=${stage.enseignantId})}"
+                   th:text="${stage.enseignantNom}">Encadrant</a>
+                <a th:unless="${stage.enseignantId}"
+                   th:href="@{/affectations/ajouter(etudiantId=${stage.etudiantId},stageId=${stage.id})}">Affecter un encadrant</a></dd></div>
+            <div><dt>Période</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut, 'd MMMM yyyy')} au ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Période</dd></div>
+            <div><dt>Statut</dt><dd><span th:replace="~{fragments/elements :: badge(${stage.statut})}"></span></dd></div>
+            <div><dt>Avancement</dt><dd><div th:replace="~{fragments/elements :: avancement(${stage.progression})}"></div></dd></div>
+        </dl>
+    </section>
+    <section class="carte">
+        <h2 class="carte-titre">Description</h2>
+        <p class="texte-libre" th:text="${stage.description}">Description</p>
+    </section>
+    <div class="grille-deux">
+        <section class="carte">
+            <h2 class="carte-titre">Réunions
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/reunions/ajouter(stageId=${stage.id})}">Planifier</a></h2>
+            <p class="vide-court" th:if="${#lists.isEmpty(reunions)}">Aucune réunion pour ce stage.</p>
+            <ul class="liste-lignes">
+                <li th:each="r : ${reunions}">
+                    <div><a class="lien-fort" th:href="@{/reunions/{id}(id=${r.id})}" th:text="${r.sujet}">Sujet</a>
+                        <small class="sous-ligne" th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}">Date</small></div>
+                    <span th:replace="~{fragments/elements :: badge(${r.statut})}"></span>
+                </li>
+            </ul>
+        </section>
+        <section class="carte">
+            <h2 class="carte-titre">Livrables
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/livrables/ajouter(stageId=${stage.id})}">Ajouter</a></h2>
+            <p class="vide-court" th:if="${#lists.isEmpty(livrables)}">Aucun livrable pour ce stage.</p>
+            <ul class="liste-lignes">
+                <li th:each="l : ${livrables}">
+                    <div><strong th:text="${l.titre}">Titre</strong>
+                        <div th:replace="~{fragments/livrable :: reference(${l})}"></div></div>
+                    <span th:replace="~{fragments/elements :: badge(${l.statut})}"></span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

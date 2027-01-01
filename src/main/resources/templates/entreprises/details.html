@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page(${entreprise.nom}, ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <th:block th:replace="~{fragments/elements :: actionsDetails(|/entreprises/${entreprise.id}|, ${entreprise.nom})}"></th:block>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete(${entreprise.nom}, ${entreprise.secteur},
+        @{/entreprises}, ~{::actions})}"></div>
+    <section class="carte">
+        <h2 class="carte-titre">Informations</h2>
+        <dl class="fiche">
+            <div><dt>Secteur d’activité</dt><dd th:text="${entreprise.secteur}">Secteur d’activité</dd></div>
+            <div><dt>Responsable</dt><dd th:text="${entreprise.responsable}">Responsable</dd></div>
+            <div><dt>Adresse</dt><dd th:text="|${entreprise.adresse}, ${entreprise.ville}|">Adresse</dd></div>
+            <div><dt>E-mail</dt><dd><a th:href="|mailto:${entreprise.email}|" th:text="${entreprise.email}">E-mail</a></dd></div>
+            <div><dt>Téléphone</dt><dd><a th:href="|tel:${#strings.replace(entreprise.telephone, ' ', '')}|" th:text="${entreprise.telephone}">Téléphone</a></dd></div>
+            <div><dt>Site web</dt><dd>
+                <a th:if="${entreprise.siteWeb}" th:href="${entreprise.siteWeb}" target="_blank"
+                   rel="noopener noreferrer" th:text="${entreprise.siteWeb}">Site</a>
+                <span class="text-secondary" th:unless="${entreprise.siteWeb}">Non renseigné</span></dd></div>
+        </dl>
+    </section>
+    <div th:replace="~{fragments/elements :: tableauStages('Stages accueillis', ${stages}, 'Cette entreprise n’accueille aucun stage.')}"></div>
+</main>
+</body>
+</html>

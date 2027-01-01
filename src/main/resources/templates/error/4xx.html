@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Demande non valide', ~{::main})}">
+<body>
+<main>
+    <section class="page-message">
+        <p class="page-message-code"><span th:text="${status}">400</span></p>
+        <h1>Demande non valide</h1>
+        <p>L’adresse ou les données envoyées ne sont pas correctes.</p>
+        <a class="btn btn-primary" th:href="@{/dashboard}">Revenir au tableau de bord</a>
+    </section>
+</main>
+</body>
+</html>

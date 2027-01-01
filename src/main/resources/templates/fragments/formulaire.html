@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Champs de formulaire réutilisables. Ils s'emploient dans un <form th:object="${form}">.
+       Le navigateur vérifie les champs obligatoires, puis le serveur vérifie tout avec Bean Validation. */-->
+
+<div class="champ" th:fragment="champ(nom, libelle, type, obligatoire, indication)">
+    <label class="form-label" th:for="${nom}"><span th:text="${libelle}">Libellé</span><span class="requis"
+        th:if="${obligatoire}" title="Obligatoire" aria-hidden="true"> *</span></label>
+    <input class="form-control" th:type="${type}" th:field="*{__${nom}__}" th:errorclass="is-invalid"
+           th:required="${obligatoire}" th:attr="aria-describedby=${#fields.hasErrors(nom)} ? |${nom}-erreur|"
+           th:placeholder="${indication}">
+    <div class="invalid-feedback" th:id="|${nom}-erreur|" th:if="${#fields.hasErrors(nom)}"
+         th:text="${#strings.listJoin(#fields.errors(nom), ' ')}">Erreur</div>
+</div>
+
+<div class="champ" th:fragment="zone(nom, libelle, obligatoire, indication)">
+    <label class="form-label" th:for="${nom}"><span th:text="${libelle}">Libellé</span><span class="requis"
+        th:if="${obligatoire}" title="Obligatoire" aria-hidden="true"> *</span></label>
+    <textarea class="form-control" rows="5" th:field="*{__${nom}__}" th:errorclass="is-invalid"
+              th:required="${obligatoire}" th:attr="aria-describedby=${#fields.hasErrors(nom)} ? |${nom}-erreur|"
+              th:placeholder="${indication}"></textarea>
+    <div class="invalid-feedback" th:id="|${nom}-erreur|" th:if="${#fields.hasErrors(nom)}"
+         th:text="${#strings.listJoin(#fields.errors(nom), ' ')}">Erreur</div>
+</div>
+
+<div class="champ" th:fragment="liste(nom, libelle, choix, obligatoire)">
+    <label class="form-label" th:for="${nom}"><span th:text="${libelle}">Libellé</span><span class="requis"
+        th:if="${obligatoire}" title="Obligatoire" aria-hidden="true"> *</span></label>
+    <select class="form-select" th:field="*{__${nom}__}" th:errorclass="is-invalid"
+            th:required="${obligatoire}" th:attr="aria-describedby=${#fields.hasErrors(nom)} ? |${nom}-erreur|">
+        <option value="" th:text="${obligatoire} ? 'Sélectionner' : 'Non renseigné'">Sélectionner</option>
+        <option th:each="c : ${choix}" th:value="${c.id}" th:text="${c.libelle}" th:data-parent="${c.parentId}">Choix</option>
+    </select>
+    <div class="invalid-feedback" th:id="|${nom}-erreur|" th:if="${#fields.hasErrors(nom)}"
+         th:text="${#strings.listJoin(#fields.errors(nom), ' ')}">Erreur</div>
+</div>
+
+<div class="champ" th:fragment="listeTextes(nom, libelle, choix, obligatoire)">
+    <label class="form-label" th:for="${nom}"><span th:text="${libelle}">Libellé</span><span class="requis"
+        th:if="${obligatoire}" title="Obligatoire" aria-hidden="true"> *</span></label>
+    <select class="form-select" th:field="*{__${nom}__}" th:errorclass="is-invalid"
+            th:required="${obligatoire}" th:attr="aria-describedby=${#fields.hasErrors(nom)} ? |${nom}-erreur|">
+        <option value="" th:text="${obligatoire} ? 'Sélectionner' : 'Non renseigné'">Sélectionner</option>
+        <option th:each="c : ${choix}" th:value="${c}" th:text="${c}">Choix</option>
+    </select>
+    <div class="invalid-feedback" th:id="|${nom}-erreur|" th:if="${#fields.hasErrors(nom)}"
+         th:text="${#strings.listJoin(#fields.errors(nom), ' ')}">Erreur</div>
+</div>
+
+<div class="champ" th:fragment="listeStatuts(nom, libelle, choix, obligatoire)">
+    <label class="form-label" th:for="${nom}"><span th:text="${libelle}">Libellé</span><span class="requis"
+        th:if="${obligatoire}" title="Obligatoire" aria-hidden="true"> *</span></label>
+    <select class="form-select" th:field="*{__${nom}__}" th:errorclass="is-invalid"
+            th:required="${obligatoire}" th:attr="aria-describedby=${#fields.hasErrors(nom)} ? |${nom}-erreur|">
+        <option value="" th:text="${obligatoire} ? 'Sélectionner' : 'Non renseigné'">Sélectionner</option>
+        <option th:each="c : ${choix}" th:value="${c.name()}" th:text="${c.libelle}">Choix</option>
+    </select>
+    <div class="invalid-feedback" th:id="|${nom}-erreur|" th:if="${#fields.hasErrors(nom)}"
+         th:text="${#strings.listJoin(#fields.errors(nom), ' ')}">Erreur</div>
+</div>
+
+<!--/* Erreur d'une règle qui porte sur plusieurs champs. */-->
+<div class="erreur-liee" th:fragment="erreurLiee(nom)" th:if="${#fields.hasErrors(nom)}"
+     th:text="${#fields.errors(nom)[0]}">Erreur</div>
+
+<div class="alert alert-danger" role="alert" th:fragment="erreurs" th:if="${#fields.hasAnyErrors()}">
+    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+    <span th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}">Erreur</span>
+    <span th:unless="${#fields.hasGlobalErrors()}">Le formulaire contient des erreurs. Corrigez les champs signalés.</span>
+</div>
+
+<div class="formulaire-boutons" th:fragment="boutons(annuler, libelle)">
+    <a class="btn btn-outline-secondary" th:href="${annuler}">Annuler</a>
+    <button class="btn btn-primary" type="submit">
+        <i class="bi bi-check-lg" aria-hidden="true"></i> <span th:text="${libelle}">Enregistrer</span>
+    </button>
+</div>
+</body>
+</html>

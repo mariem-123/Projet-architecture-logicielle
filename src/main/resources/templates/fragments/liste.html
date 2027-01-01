@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Éléments communs aux pages de liste : filtres, message de liste vide, pagination. */-->
+
+<div class="filtre filtre-recherche" th:fragment="recherche(indication)">
+    <label class="form-label" for="q">Rechercher</label>
+    <input class="form-control" type="search" id="q" name="q" th:value="${page.filtres['q']}"
+           th:placeholder="${indication}">
+</div>
+
+<div class="filtre" th:fragment="filtreTextes(nom, libelle, valeurs)">
+    <label class="form-label" th:for="${nom}" th:text="${libelle}">Filtre</label>
+    <select class="form-select" th:id="${nom}" th:name="${nom}">
+        <option value="">Tous</option>
+        <option th:each="v : ${valeurs}" th:value="${v}" th:text="${v}"
+                th:selected="${v == page.filtres[nom]}">Valeur</option>
+    </select>
+</div>
+
+<div class="filtre" th:fragment="filtreStatuts(nom, libelle, valeurs)">
+    <label class="form-label" th:for="${nom}" th:text="${libelle}">Filtre</label>
+    <select class="form-select" th:id="${nom}" th:name="${nom}">
+        <option value="">Tous</option>
+        <option th:each="v : ${valeurs}" th:value="${v.name()}" th:text="${v.libelle}"
+                th:selected="${v == page.filtres[nom]}">Valeur</option>
+    </select>
+</div>
+
+<div class="filtre-boutons" th:fragment="boutons">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Filtrer</button>
+    <a class="btn btn-outline-secondary" th:if="${page.filtree()}" th:href="@{${page.chemin}}">Effacer</a>
+</div>
+
+<div class="vide" th:fragment="vide(icone, message)" th:if="${#lists.isEmpty(page.contenu)}">
+    <i class="bi" th:classappend="${icone}" aria-hidden="true"></i>
+    <p th:text="${page.filtree()} ? 'Aucun résultat ne correspond à ces filtres.' : ${message}">Aucun élément.</p>
+    <a class="btn btn-outline-secondary" th:if="${page.filtree()}" th:href="@{${page.chemin}}">Effacer les filtres</a>
+</div>
+
+<div class="pagination-zone" th:fragment="pagination" th:unless="${#lists.isEmpty(page.contenu)}">
+    <span th:text="|${page.premier} à ${page.dernier()} sur ${page.totalElements}|">1 à 8 sur 14</span>
+    <nav aria-label="Pagination" th:if="${page.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${page.numero == 1} ? 'disabled'">
+                <a class="page-link" th:href="${page.numero == 1} ? null : @{${page.url(page.numero - 1)}}"
+                   aria-label="Page précédente"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+            </li>
+            <li class="page-item" th:each="n : ${#numbers.sequence(1, page.totalPages)}"
+                th:classappend="${n == page.numero} ? 'active'">
+                <a class="page-link" th:href="@{${page.url(n)}}" th:text="${n}"
+                   th:attr="aria-current=${n == page.numero} ? 'page'">1</a>
+            </li>
+            <li class="page-item" th:classappend="${page.numero == page.totalPages} ? 'disabled'">
+                <a class="page-link"
+                   th:href="${page.numero == page.totalPages} ? null : @{${page.url(page.numero + 1)}}"
+                   aria-label="Page suivante"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

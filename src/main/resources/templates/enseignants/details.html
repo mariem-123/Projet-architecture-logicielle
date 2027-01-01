@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page(${enseignant.nomComplet()}, ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <th:block th:replace="~{fragments/elements :: actionsDetails(|/enseignants/${enseignant.id}|, ${enseignant.nomComplet()})}"></th:block>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete(${enseignant.nomComplet()}, |${enseignant.departement}, ${enseignant.specialite}|,
+        @{/enseignants}, ~{::actions})}"></div>
+    <section class="carte">
+        <h2 class="carte-titre">Informations</h2>
+        <dl class="fiche">
+            <div><dt>E-mail</dt><dd><a th:href="|mailto:${enseignant.email}|" th:text="${enseignant.email}">E-mail</a></dd></div>
+            <div><dt>Téléphone</dt><dd><a th:href="|tel:${#strings.replace(enseignant.telephone, ' ', '')}|" th:text="${enseignant.telephone}">Téléphone</a></dd></div>
+            <div><dt>Spécialité</dt><dd th:text="${enseignant.specialite}">Spécialité</dd></div>
+            <div><dt>Département</dt><dd th:text="${enseignant.departement}">Département</dd></div>
+        </dl>
+    </section>
+    <div th:replace="~{fragments/elements :: tableauStages('Étudiants encadrés', ${stages}, 'Cet enseignant n’encadre aucun étudiant.')}"></div>
+</main>
+</body>
+</html>

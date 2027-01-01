@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Erreur du serveur', ~{::main})}">
+<body>
+<main>
+    <section class="page-message">
+        <p class="page-message-code"><span th:text="${status}">500</span></p>
+        <h1>Erreur du serveur</h1>
+        <p>Un problème est survenu de notre côté. Réessayez dans un instant.</p>
+        <a class="btn btn-primary" th:href="@{/dashboard}">Revenir au tableau de bord</a>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page((${idModifie} ? 'Modifier l’enseignant' : 'Ajouter un enseignant'), ~{::main})}">
+<body>
+<main>
+    <th:block th:with="retour=${idModifie} ? @{/enseignants/{id}(id=${idModifie})} : @{/enseignants}">
+    <div th:replace="~{fragments/page-header :: entete((${idModifie} ? 'Modifier l’enseignant' : 'Ajouter un enseignant'), 'Les champs marqués d’un astérisque sont obligatoires.',
+        ${retour}, ~{})}"></div>
+
+    <form class="carte formulaire" method="post" th:object="${form}"
+          th:action="${idModifie} ? @{/enseignants/{id}/modifier(id=${idModifie})} : @{/enseignants/ajouter}">
+        <div th:replace="~{fragments/formulaire :: erreurs}"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('prenom', 'Prénom', 'text', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('nom', 'Nom', 'text', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('email', 'E-mail', 'email', true, 'nom@domaine.tn')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('telephone', 'Téléphone', 'tel', true, '+216 20 123 456')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('specialite', 'Spécialité', 'text', true, 'Architecture logicielle')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: listeTextes('departement', 'Département', ${departements}, true)}"></div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/formulaire :: boutons(${retour}, 'Enregistrer')}"></div>
+    </form>
+    </th:block>
+</main>
+</body>
+</html>

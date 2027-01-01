@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Affecter un encadrant', ~{::main})}">
+<body>
+<main>
+    <th:block th:with="retour=@{/affectations}">
+    <div th:replace="~{fragments/page-header :: entete('Affecter un encadrant', 'Les champs marqués d’un astérisque sont obligatoires.',
+        ${retour}, ~{})}"></div>
+
+    <form class="carte formulaire" method="post" th:object="${form}" id="formulaireAffectation"
+          th:action="${idModifie} ? @{/affectations/{id}/modifier(id=${idModifie})} : @{/affectations/ajouter}">
+        <div th:replace="~{fragments/formulaire :: erreurs}"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: liste('etudiantId', 'Étudiant', ${etudiants}, true)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: liste('stageId', 'Stage', ${stages}, true)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: liste('enseignantId', 'Enseignant encadrant', ${enseignants}, true)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('dateAffectation', 'Date d’affectation', 'date', true, '')}"></div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/formulaire :: boutons(${retour}, 'Affecter')}"></div>
+    </form>
+
+    <!--/* Récapitulatif affiché par app.js avant l'envoi. */-->
+    <div class="modal fade" id="confirmationAffectation" tabindex="-1" aria-labelledby="titreAffectation" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="titreAffectation">Confirmer l’affectation</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="fiche fiche-simple">
+                        <div><dt>Étudiant</dt><dd data-recap="etudiantId"></dd></div>
+                        <div><dt>Encadrant</dt><dd data-recap="enseignantId"></dd></div>
+                        <div><dt>Stage</dt><dd data-recap="stageId"></dd></div>
+                        <div><dt>Date</dt><dd data-recap="dateAffectation"></dd></div>
+                    </dl>
+                    <p class="aide mb-0">Si ce stage a déjà un encadrant, il sera remplacé.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Revenir</button>
+                    <button type="submit" class="btn btn-primary" form="formulaireAffectation" data-role="confirmer">Confirmer l’affectation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </th:block>
+</main>
+</body>
+</html>
