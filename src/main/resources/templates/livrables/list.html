@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Livrables', ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-primary" th:href="@{/livrables/ajouter}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un livrable</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete('Livrables', 'Les documents et liens déposés par les étudiants.',
+        null, ~{::actions})}"></div>
+
+    <form class="carte filtres" method="get" th:action="@{/livrables}">
+        <div th:replace="~{fragments/liste :: recherche('Titre, étudiant, stage ou fichier')}"></div>
+        <div th:replace="~{fragments/liste :: filtreStatuts('statut', 'Statut', ${statuts})}"></div>
+        <div th:replace="~{fragments/liste :: boutons}"></div>
+    </form>
+
+    <section class="carte carte-tableau">
+        <div th:replace="~{fragments/liste :: vide('bi-folder2-open', 'Aucun livrable déposé.')}"></div>
+        <table class="table tableau" th:unless="${#lists.isEmpty(page.contenu)}">
+            <thead>
+            <tr>
+                <th scope="col">Livrable</th>
+                <th scope="col">Étudiant et stage</th>
+                <th scope="col">Fichier ou lien</th>
+                <th scope="col">Soumis le</th>
+                <th scope="col">Statut</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="livrable : ${page.contenu}">
+                <td data-label="Livrable">
+                    <strong th:text="${livrable.titre}">Titre</strong>
+                    <small class="sous-ligne" th:text="${livrable.description}">Description</small>
+                </td>
+                <td data-label="Étudiant et stage">
+                    <a class="lien-fort" th:href="@{/stages/{id}(id=${livrable.stageId})}" th:text="${livrable.etudiantNom}">Étudiant et stage</a>
+                    <small class="sous-ligne" th:text="${livrable.stageTitre}">Détail</small>
+                </td>
+                <td data-label="Fichier ou lien">
+                    <th:block th:replace="~{fragments/livrable :: reference(${livrable})}"></th:block>
+                </td>
+                <td data-label="Soumis le" class="nombre" th:text="${#temporals.format(livrable.dateSoumission, 'dd/MM/yyyy')}">01/01/2027</td>
+                <td data-label="Statut">
+                    <div th:replace="~{fragments/elements :: menuStatut(|/livrables/${livrable.id}|, ${statuts}, ${livrable.statut})}"></div>
+                </td>
+                <td class="cellule-actions">
+                    <div th:replace="~{fragments/elements :: actions(|/livrables/${livrable.id}|, ${livrable.titre}, false)}"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:replace="~{fragments/liste :: pagination}"></div>
+    </section>
+</main>
+</body>
+</html>

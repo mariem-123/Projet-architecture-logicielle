@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Observations et recommandations', ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-outline-primary" th:href="@{/observations/ajouter}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter une observation</a>
+            <a class="btn btn-primary" th:href="@{/observations/recommandations/ajouter}"><i class="bi bi-lightbulb" aria-hidden="true"></i> Ajouter une recommandation</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete('Observations et recommandations', 'Les remarques des encadrants et leur prise en compte.',
+        null, ~{::actions})}"></div>
+
+    <form class="carte filtres" method="get" th:action="@{/observations}">
+        <div th:replace="~{fragments/liste :: recherche('Étudiant, encadrant ou texte')}"></div>
+        <div th:replace="~{fragments/liste :: filtreStatuts('type', 'Type', ${types})}"></div>
+        <div th:replace="~{fragments/liste :: filtreStatuts('statut', 'Statut', ${statuts})}"></div>
+        <div th:replace="~{fragments/liste :: boutons}"></div>
+    </form>
+
+    <section class="carte carte-tableau">
+        <div th:replace="~{fragments/liste :: vide('bi-chat-left-text', 'Aucune observation enregistrée.')}"></div>
+        <table class="table tableau" th:unless="${#lists.isEmpty(page.contenu)}">
+            <thead>
+            <tr>
+                <th scope="col">Description</th>
+                <th scope="col">Type</th>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Encadrant</th>
+                <th scope="col">Date</th>
+                <th scope="col">Statut</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${page.contenu}">
+                <td data-label="Description" class="cellule-texte" th:text="${o.description}">Description</td>
+                <td data-label="Type"><span th:replace="~{fragments/elements :: badge(${o.type})}"></span></td>
+                <td data-label="Étudiant"><a th:href="@{/etudiants/{id}(id=${o.etudiantId})}" th:text="${o.etudiantNom}">Étudiant</a></td>
+                <td data-label="Encadrant" th:text="${o.enseignantNom}">Encadrant</td>
+                <td data-label="Date" class="nombre" th:text="${#temporals.format(o.date, 'dd/MM/yyyy')}">01/01/2027</td>
+                <td data-label="Statut">
+                    <th:block th:if="${o.estRecommandation()}">
+                        <div th:replace="~{fragments/elements :: menuStatut(|/observations/${o.id}|, ${statuts}, ${o.statutRecommandation})}"></div>
+                    </th:block>
+                    <span class="text-secondary" th:unless="${o.estRecommandation()}">Sans suivi</span>
+                </td>
+                <td class="cellule-actions">
+                    <div th:replace="~{fragments/elements :: actions(|/observations/${o.id}|, ${o.type.libelle + ' pour ' + o.etudiantNom}, false)}"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:replace="~{fragments/liste :: pagination}"></div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page(|Suivi : ${stage.titre}|, ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-outline-primary" th:href="@{/reunions/ajouter(stageId=${stage.id})}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Planifier une réunion</a>
+            <a class="btn btn-outline-primary" th:href="@{/stages/{id}(id=${stage.id})}"><i class="bi bi-briefcase" aria-hidden="true"></i> Fiche du stage</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete(${stage.titre}, |Suivi du stage de ${stage.etudiantNom}|,
+        @{/stages/suivi}, ~{::actions})}"></div>
+    <section class="carte">
+        <h2 class="carte-titre">Stage, étudiant et encadrant</h2>
+        <dl class="fiche">
+            <div><dt>Étudiant</dt><dd><a th:href="@{/etudiants/{id}(id=${stage.etudiantId})}" th:text="${stage.etudiantNom}">Étudiant</a></dd></div>
+            <div><dt>Entreprise d’accueil</dt><dd><a th:href="@{/entreprises/{id}(id=${stage.entrepriseId})}" th:text="${stage.entrepriseNom}">Entreprise</a></dd></div>
+            <div><dt>Encadrant</dt><dd>
+                <a th:if="${stage.enseignantId}" th:href="@{/enseignants/{id}(id=${stage.enseignantId})}"
+                   th:text="${stage.enseignantNom}">Encadrant</a>
+                <a th:unless="${stage.enseignantId}"
+                   th:href="@{/affectations/ajouter(etudiantId=${stage.etudiantId},stageId=${stage.id})}">Affecter un encadrant</a></dd></div>
+            <div><dt>Période</dt><dd th:text="|Du ${#temporals.format(stage.dateDebut, 'd MMMM yyyy')} au ${#temporals.format(stage.dateFin, 'd MMMM yyyy')}|">Période</dd></div>
+            <div><dt>Statut</dt><dd><span th:replace="~{fragments/elements :: badge(${stage.statut})}"></span></dd></div>
+            <div><dt>Avancement</dt><dd><div th:replace="~{fragments/elements :: avancement(${stage.progression})}"></div></dd></div>
+        </dl>
+    </section>
+    <div class="grille-suivi">
+        <div>
+        <section class="carte">
+            <h2 class="carte-titre">Étapes
+                <small th:text="|${suivi.etapesValidees()} sur ${suivi.etapes.size()} validées|">0 sur 4</small></h2>
+            <ol class="etapes">
+                <li th:each="etape : ${suivi.etapes}" th:classappend="|etape-${etape.statut.couleur}|">
+                    <i class="bi etape-icone" th:classappend="${etape.statut.icone}" aria-hidden="true"></i>
+                    <div class="etape-texte">
+                        <strong th:text="${etape.titre}">Étape</strong>
+                        <p th:text="${etape.description}">Description</p>
+                        <small th:text="|${etape.statut.libelle}, prévue le ${#temporals.format(etape.datePrevue, 'd MMMM yyyy')}|">Date</small>
+                    </div>
+                    <form method="post" th:if="${stage.statut.name() == 'EN_COURS' and etape.statut.name() == 'EN_COURS'}"
+                          th:action="@{/stages/{id}/suivi/etapes/{etape}/valider(id=${stage.id},etape=${etape.id})}">
+                        <button class="btn btn-sm btn-primary" type="submit"
+                                th:aria-label="|Valider l'étape ${etape.titre}|">Valider</button>
+                    </form>
+                </li>
+            </ol>
+        </section>
+        <section class="carte">
+            <h2 class="carte-titre">Observations et recommandations
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/observations/ajouter(etudiantId=${stage.etudiantId},enseignantId=${stage.enseignantId})}">Ajouter</a></h2>
+            <p class="vide-court" th:if="${#lists.isEmpty(observations)}">Aucune observation pour cet étudiant.</p>
+            <ul class="liste-lignes">
+                <li th:each="o : ${observations}">
+                    <div>
+                        <span th:text="${o.description}">Description</span>
+                        <small class="sous-ligne"
+                               th:text="|${o.enseignantNom}, le ${#temporals.format(o.date, 'd MMMM yyyy')}|">Auteur</small>
+                    </div>
+                    <span th:replace="~{fragments/elements :: badge(${o.statutRecommandation ?: o.type})}"></span>
+                </li>
+            </ul>
+        </section>
+        </div>
+        <div>
+        <section class="carte">
+            <h2 class="carte-titre">Déclarer un avancement</h2>
+            <form method="post" th:if="${stage.statut.name() == 'EN_COURS'}" th:object="${form}"
+                  th:action="@{/stages/{id}/suivi(id=${stage.id})}">
+                <div th:replace="~{fragments/formulaire :: erreurs}"></div>
+                <div class="champ">
+                    <label class="form-label" for="progression">Avancement :
+                        <output for="progression" data-curseur="progression" th:text="|${form.progression} %|">0 %</output></label>
+                    <input class="form-range" type="range" min="0" max="100" step="5" th:field="*{progression}">
+                    <div th:replace="~{fragments/formulaire :: erreurLiee('progression')}"></div>
+                </div>
+                <div th:replace="~{fragments/formulaire :: zone('commentaire', 'Travail réalisé', true, 'Ce qui a été fait depuis le dernier point')}"></div>
+                <button class="btn btn-primary mt-3" type="submit">Enregistrer l’avancement</button>
+            </form>
+            <p class="vide-court" th:unless="${stage.statut.name() == 'EN_COURS'}">
+                L’avancement se déclare uniquement pour un stage en cours.</p>
+            <h3 class="sous-titre">Avancements déclarés</h3>
+            <p class="vide-court" th:if="${#lists.isEmpty(suivi.avancements)}">Aucun avancement déclaré.</p>
+            <ul class="liste-lignes">
+                <li th:each="a : ${suivi.avancements}">
+                    <div><span th:text="${a.commentaire}">Commentaire</span>
+                        <small class="sous-ligne" th:text="|${a.auteur}, le ${#temporals.format(a.date, 'd MMMM yyyy')}|">Auteur</small></div>
+                    <strong class="nombre" th:text="|${a.progression} %|">0 %</strong>
+                </li>
+            </ul>
+        </section>
+
+        <section class="carte">
+            <h2 class="carte-titre">Chronologie</h2>
+            <p class="vide-court" th:if="${#lists.isEmpty(chronologie)}">Le stage n’a pas encore commencé.</p>
+            <ol th:replace="~{fragments/elements :: chronologie(${chronologie}, false)}"></ol>
+        </section>
+
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page(${(idModifie != null ? 'Modifier' : 'Ajouter') + ' une ' + #strings.toLowerCase(form.type.libelle)}, ~{::main})}">
+<body>
+<main>
+    <th:block th:with="retour=@{/observations}">
+    <div th:replace="~{fragments/page-header :: entete(${(idModifie != null ? 'Modifier' : 'Ajouter') + ' une ' + #strings.toLowerCase(form.type.libelle)}, 'Les champs marqués d’un astérisque sont obligatoires.',
+        ${retour}, ~{})}"></div>
+
+    <form class="carte formulaire" method="post" th:object="${form}"
+          th:action="${idModifie} ? @{/observations/{id}/modifier(id=${idModifie})} : @{/observations/ajouter}">
+        <div th:replace="~{fragments/formulaire :: erreurs}"></div>
+        <input type="hidden" th:field="*{type}">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: liste('etudiantId', 'Étudiant concerné', ${etudiants}, true)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: liste('enseignantId', 'Enseignant encadrant', ${enseignants}, true)}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('date', 'Date', 'date', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:if="*{type.name() == 'RECOMMANDATION'}">
+                    <div th:replace="~{fragments/formulaire :: listeStatuts('statutRecommandation', 'Statut de la recommandation', ${statuts}, true)}"></div>
+                    <div th:replace="~{fragments/formulaire :: erreurLiee('statutCoherent')}"></div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div th:replace="~{fragments/formulaire :: zone('description', 'Description', true, 'Constat ou action conseillée')}"></div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/formulaire :: boutons(${retour}, 'Enregistrer')}"></div>
+    </form>
+    </th:block>
+</main>
+</body>
+</html>

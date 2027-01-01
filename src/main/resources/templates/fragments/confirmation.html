@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Une seule fenêtre pour toute l'application : app.js y place l'adresse et le nom de l'élément. */-->
+<div class="modal fade" id="confirmationSuppression" tabindex="-1" aria-labelledby="titreSuppression"
+     aria-hidden="true" th:fragment="suppression">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" th:action="@{/}">
+            <div class="modal-header">
+                <h2 class="modal-title" id="titreSuppression" data-role="titre">Confirmer la suppression</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong data-role="nom"></strong></p>
+                <p class="mb-0" data-role="texte">Cette suppression est définitive.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" class="btn btn-danger" data-role="bouton">Supprimer</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

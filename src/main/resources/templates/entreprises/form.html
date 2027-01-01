@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page((${idModifie} ? 'Modifier l’entreprise' : 'Ajouter une entreprise'), ~{::main})}">
+<body>
+<main>
+    <th:block th:with="retour=${idModifie} ? @{/entreprises/{id}(id=${idModifie})} : @{/entreprises}">
+    <div th:replace="~{fragments/page-header :: entete((${idModifie} ? 'Modifier l’entreprise' : 'Ajouter une entreprise'), 'Les champs marqués d’un astérisque sont obligatoires.',
+        ${retour}, ~{})}"></div>
+
+    <form class="carte formulaire" method="post" th:object="${form}"
+          th:action="${idModifie} ? @{/entreprises/{id}/modifier(id=${idModifie})} : @{/entreprises/ajouter}">
+        <div th:replace="~{fragments/formulaire :: erreurs}"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('nom', 'Nom de l’entreprise', 'text', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('secteur', 'Secteur d’activité', 'text', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('adresse', 'Adresse', 'text', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('ville', 'Ville', 'text', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('email', 'E-mail', 'email', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('telephone', 'Téléphone', 'tel', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('siteWeb', 'Site web', 'url', false, 'https://www.exemple.tn')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('responsable', 'Responsable du stagiaire', 'text', true, '')}"></div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/formulaire :: boutons(${retour}, 'Enregistrer')}"></div>
+    </form>
+    </th:block>
+</main>
+</body>
+</html>

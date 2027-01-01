@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Stages', ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-primary" th:href="@{/stages/ajouter}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un stage</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete('Stages', 'Tous les stages, leur période et leur statut.',
+        null, ~{::actions})}"></div>
+
+    <form class="carte filtres" method="get" th:action="@{/stages}">
+        <div th:replace="~{fragments/liste :: recherche('Titre, étudiant, entreprise ou encadrant')}"></div>
+        <div th:replace="~{fragments/liste :: filtreStatuts('statut', 'Statut', ${statuts})}"></div>
+        <div th:replace="~{fragments/liste :: boutons}"></div>
+    </form>
+
+    <section class="carte carte-tableau">
+        <div th:replace="~{fragments/liste :: vide('bi-briefcase', 'Aucun stage enregistré.')}"></div>
+        <table class="table tableau" th:unless="${#lists.isEmpty(page.contenu)}">
+            <thead>
+            <tr>
+                <th scope="col">Stage</th>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Encadrant</th>
+                <th scope="col">Période</th>
+                <th scope="col">Statut</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="stage : ${page.contenu}">
+                <td data-label="Stage">
+                    <a class="lien-fort" th:href="@{/stages/{id}(id=${stage.id})}" th:text="${stage.titre}">Stage</a>
+                    <small class="sous-ligne" th:text="${stage.entrepriseNom}">Détail</small>
+                </td>
+                <td data-label="Étudiant" th:text="${stage.etudiantNom}">Étudiant</td>
+                <td data-label="Encadrant" th:text="${stage.enseignantNom} ?: 'Non affecté'"
+                    th:classappend="${stage.enseignantNom == null} ? 'text-secondary'">Encadrant</td>
+                <td data-label="Période" class="nombre"
+                    th:text="|${#temporals.format(stage.dateDebut, 'dd/MM/yy')} au ${#temporals.format(stage.dateFin, 'dd/MM/yy')}|">Période</td>
+                <td data-label="Statut"><span th:replace="~{fragments/elements :: badge(${stage.statut})}"></span></td>
+                <td class="cellule-actions">
+                    <div th:replace="~{fragments/elements :: actions(|/stages/${stage.id}|, ${stage.titre}, true)}"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:replace="~{fragments/liste :: pagination}"></div>
+    </section>
+</main>
+</body>
+</html>

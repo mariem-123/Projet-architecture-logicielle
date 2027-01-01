@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="menu-lateral offcanvas-lg offcanvas-start" tabindex="-1" id="menuLateral"
+       aria-label="Menu principal" th:fragment="sidebar">
+    <div class="menu-marque">
+        <a th:href="@{/dashboard}">
+            <img th:src="@{/images/logo.svg}" alt="" width="36" height="36">
+            <span>Gestion des stages</span>
+        </a>
+        <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas"
+                data-bs-target="#menuLateral" aria-label="Fermer le menu"></button>
+    </div>
+    <nav class="menu-liens" aria-label="Rubriques">
+            <a th:replace="~{:: lien(@{/dashboard}, 'bi-speedometer2', 'Tableau de bord', 'dashboard')}"></a>
+            <p class="menu-titre">Gestion</p>
+            <a th:replace="~{:: lien(@{/etudiants}, 'bi-mortarboard', 'Étudiants', 'etudiants')}"></a>
+            <a th:replace="~{:: lien(@{/enseignants}, 'bi-person-video3', 'Enseignants', 'enseignants')}"></a>
+            <a th:replace="~{:: lien(@{/entreprises}, 'bi-buildings', 'Entreprises', 'entreprises')}"></a>
+            <p class="menu-titre">Stages</p>
+            <a th:replace="~{:: lien(@{/stages}, 'bi-briefcase', 'Stages', 'stages')}"></a>
+            <a th:replace="~{:: lien(@{/affectations}, 'bi-person-check', 'Affectations', 'affectations')}"></a>
+            <a th:replace="~{:: lien(@{/stages/suivi}, 'bi-graph-up-arrow', 'Suivi des stages', 'suivi')}"></a>
+            <p class="menu-titre">Encadrement</p>
+            <a th:replace="~{:: lien(@{/reunions}, 'bi-calendar-event', 'Réunions', 'reunions')}"></a>
+            <a th:replace="~{:: lien(@{/observations}, 'bi-chat-left-text', 'Observations', 'observations')}"></a>
+            <a th:replace="~{:: lien(@{/livrables}, 'bi-folder2-open', 'Livrables', 'livrables')}"></a>
+    </nav>
+    <div class="menu-profil">
+        <span class="pastille pastille-claire" aria-hidden="true">CD</span>
+        <span class="menu-profil-texte">
+            <strong>Compte démo</strong>
+            <small>Administrateur pédagogique</small>
+        </span>
+        <form th:action="@{/deconnexion}" method="post">
+            <button class="btn-icone-claire" type="submit" title="Se déconnecter" aria-label="Se déconnecter">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
+    </div>
+</aside>
+
+<a class="menu-lien" th:fragment="lien(url, icone, libelle, cle)" th:href="${url}"
+   th:classappend="${rubrique == cle} ? 'actif'" th:attr="aria-current=${rubrique == cle} ? 'page'">
+    <i class="bi" th:classappend="${icone}" aria-hidden="true"></i>
+    <span th:text="${libelle}">Rubrique</span>
+</a>
+</body>
+</html>

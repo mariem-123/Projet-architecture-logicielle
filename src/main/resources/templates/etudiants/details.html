@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page(${etudiant.nomComplet()}, ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <th:block th:replace="~{fragments/elements :: actionsDetails(|/etudiants/${etudiant.id}|, ${etudiant.nomComplet()})}"></th:block>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete(${etudiant.nomComplet()}, |${etudiant.niveau}, ${etudiant.specialite}|,
+        @{/etudiants}, ~{::actions})}"></div>
+    <section class="carte">
+        <h2 class="carte-titre">Informations</h2>
+        <dl class="fiche">
+            <div><dt>Identifiant</dt><dd th:text="${etudiant.id}">Identifiant</dd></div>
+            <div><dt>Numéro étudiant</dt><dd th:text="${etudiant.numeroEtudiant}">Numéro étudiant</dd></div>
+            <div><dt>E-mail</dt><dd><a th:href="|mailto:${etudiant.email}|" th:text="${etudiant.email}">E-mail</a></dd></div>
+            <div><dt>Téléphone</dt><dd><a th:href="|tel:${#strings.replace(etudiant.telephone, ' ', '')}|" th:text="${etudiant.telephone}">Téléphone</a></dd></div>
+            <div><dt>Spécialité</dt><dd th:text="${etudiant.specialite}">Spécialité</dd></div>
+            <div><dt>Niveau</dt><dd th:text="${etudiant.niveau}">Niveau</dd></div>
+            <div><dt>Stage</dt><dd><span th:replace="~{fragments/elements :: badge(${etudiant.statutStage})}"></span></dd></div>
+        </dl>
+    </section>
+    <div th:replace="~{fragments/elements :: tableauStages('Stages', ${stages}, 'Cet étudiant n’a pas encore de stage.')}"></div>
+    <section class="carte">
+        <h2 class="carte-titre">Observations et recommandations
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/observations/ajouter(etudiantId=${etudiant.id},enseignantId=${null})}">Ajouter</a></h2>
+        <p class="vide-court" th:if="${#lists.isEmpty(observations)}">Aucune observation pour cet étudiant.</p>
+        <ul class="liste-lignes">
+            <li th:each="o : ${observations}">
+                <div>
+                    <span th:text="${o.description}">Description</span>
+                    <small class="sous-ligne"
+                           th:text="|${o.enseignantNom}, le ${#temporals.format(o.date, 'd MMMM yyyy')}|">Auteur</small>
+                </div>
+                <span th:replace="~{fragments/elements :: badge(${o.statutRecommandation ?: o.type})}"></span>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

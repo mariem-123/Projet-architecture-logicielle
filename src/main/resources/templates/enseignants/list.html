@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Enseignants', ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-primary" th:href="@{/enseignants/ajouter}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un enseignant</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete('Enseignants', 'Les enseignants encadrants et leurs domaines.',
+        null, ~{::actions})}"></div>
+
+    <form class="carte filtres" method="get" th:action="@{/enseignants}">
+        <div th:replace="~{fragments/liste :: recherche('Nom, e-mail ou spécialité')}"></div>
+        <div th:replace="~{fragments/liste :: filtreTextes('departement', 'Département', ${departements})}"></div>
+        <div th:replace="~{fragments/liste :: boutons}"></div>
+    </form>
+
+    <section class="carte carte-tableau">
+        <div th:replace="~{fragments/liste :: vide('bi-person-video3', 'Aucun enseignant enregistré.')}"></div>
+        <table class="table tableau" th:unless="${#lists.isEmpty(page.contenu)}">
+            <thead>
+            <tr>
+                <th scope="col">Enseignant</th>
+                <th scope="col">Spécialité</th>
+                <th scope="col">Département</th>
+                <th scope="col">Téléphone</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="enseignant : ${page.contenu}">
+                <td data-label="Enseignant">
+                    <a class="personne" th:href="@{/enseignants/{id}(id=${enseignant.id})}">
+                        <span class="pastille" aria-hidden="true" th:text="${enseignant.initiales()}">AB</span>
+                        <span><strong th:text="${enseignant.nomComplet()}">Nom</strong>
+                            <small th:text="${enseignant.email}">Détail</small></span>
+                    </a>
+                </td>
+                <td data-label="Spécialité" th:text="${enseignant.specialite}">Spécialité</td>
+                <td data-label="Département" th:text="${enseignant.departement}">Département</td>
+                <td data-label="Téléphone" th:text="${enseignant.telephone}">Téléphone</td>
+                <td class="cellule-actions">
+                    <div th:replace="~{fragments/elements :: actions(|/enseignants/${enseignant.id}|, ${enseignant.nomComplet()}, true)}"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:replace="~{fragments/liste :: pagination}"></div>
+    </section>
+</main>
+</body>
+</html>

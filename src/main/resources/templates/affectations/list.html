@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Affectations', ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-primary" th:href="@{/affectations/ajouter}"><i class="bi bi-person-plus" aria-hidden="true"></i> Affecter un encadrant</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete('Affectations', 'L’enseignant encadrant de chaque étudiant en stage.',
+        null, ~{::actions})}"></div>
+
+    <section class="carte" th:unless="${#lists.isEmpty(sansEncadrant)}">
+        <h2 class="carte-titre">Stages sans encadrant</h2>
+        <ul class="liste-lignes">
+            <li th:each="s : ${sansEncadrant}">
+                <div><strong th:text="${s.etudiantNom}">Étudiant</strong>
+                    <small class="sous-ligne" th:text="${s.titre}">Stage</small></div>
+                <a class="btn btn-sm btn-outline-primary" th:aria-label="|Affecter un encadrant à ${s.etudiantNom}|"
+                   th:href="@{/affectations/ajouter(etudiantId=${s.etudiantId},stageId=${s.id})}">Affecter</a>
+            </li>
+        </ul>
+    </section>
+
+    <form class="carte filtres" method="get" th:action="@{/affectations}">
+        <div th:replace="~{fragments/liste :: recherche('Étudiant, encadrant ou stage')}"></div>
+        <div th:replace="~{fragments/liste :: boutons}"></div>
+    </form>
+
+    <section class="carte carte-tableau">
+        <div th:replace="~{fragments/liste :: vide('bi-person-check', 'Aucune affectation enregistrée.')}"></div>
+        <table class="table tableau" th:unless="${#lists.isEmpty(page.contenu)}">
+            <thead>
+            <tr>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Encadrant</th>
+                <th scope="col">Stage</th>
+                <th scope="col">Affecté le</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="stage : ${page.contenu}">
+                <td data-label="Étudiant"><a class="lien-fort" th:href="@{/etudiants/{id}(id=${stage.etudiantId})}"
+                    th:text="${stage.etudiantNom}">Étudiant</a></td>
+                <td data-label="Encadrant"><a th:href="@{/enseignants/{id}(id=${stage.enseignantId})}"
+                    th:text="${stage.enseignantNom}">Encadrant</a></td>
+                <td data-label="Stage" th:text="${stage.titre}">Stage</td>
+                <td data-label="Affecté le" class="nombre" th:text="${#temporals.format(stage.dateAffectation, 'dd/MM/yyyy')}">01/01/2027</td>
+                <td class="cellule-actions">
+                    <div class="actions-ligne">
+                        <a class="btn btn-icone" title="Changer d'encadrant"
+                           th:aria-label="|Changer l'encadrant de ${stage.etudiantNom}|"
+                           th:href="@{/affectations/ajouter(etudiantId=${stage.etudiantId},stageId=${stage.id},enseignantId=${stage.enseignantId})}">
+                            <i class="bi bi-arrow-left-right" aria-hidden="true"></i></a>
+                        <button class="btn btn-icone btn-icone-danger" type="button" title="Retirer"
+                                th:aria-label="|Retirer l'encadrant de ${stage.etudiantNom}|"
+                                data-bs-toggle="modal" data-bs-target="#confirmationSuppression"
+                                data-titre="Retirer l'encadrant" data-bouton="Retirer"
+                                data-texte="Le stage restera enregistré, sans encadrant."
+                                th:data-url="@{/affectations/{id}/supprimer(id=${stage.id})}"
+                                th:data-nom="|${stage.enseignantNom} – ${stage.etudiantNom}|">
+                            <i class="bi bi-person-dash" aria-hidden="true"></i></button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:replace="~{fragments/liste :: pagination}"></div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Tableau de bord', ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-outline-primary" th:href="@{/reunions/ajouter}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Planifier une réunion</a>
+            <a class="btn btn-primary" th:href="@{/stages/ajouter}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un stage</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete('Tableau de bord', 'L’activité des stages en un coup d’œil.',
+        null, ~{::actions})}"></div>
+
+    <section class="indicateurs" aria-label="Indicateurs">
+        <a class="indicateur" th:href="@{/etudiants}">
+            <i class="bi bi-mortarboard" aria-hidden="true"></i>
+            <span><strong th:text="${tableau.etudiants}">0</strong> Étudiants</span>
+        </a>
+        <a class="indicateur" th:href="@{/enseignants}">
+            <i class="bi bi-person-video3" aria-hidden="true"></i>
+            <span><strong th:text="${tableau.enseignants}">0</strong> Enseignants</span>
+        </a>
+        <a class="indicateur" th:href="@{/entreprises}">
+            <i class="bi bi-buildings" aria-hidden="true"></i>
+            <span><strong th:text="${tableau.entreprises}">0</strong> Entreprises</span>
+        </a>
+        <a class="indicateur" th:href="@{/stages}">
+            <i class="bi bi-briefcase" aria-hidden="true"></i>
+            <span><strong th:text="${tableau.stages}">0</strong> Stages au total</span>
+        </a>
+        <a class="indicateur" th:href="@{/stages(statut='EN_COURS')}">
+            <i class="bi bi-play-circle" aria-hidden="true"></i>
+            <span><strong th:text="${tableau.stagesEnCours}">0</strong> Stages en cours</span>
+        </a>
+        <a class="indicateur" th:href="@{/stages(statut='TERMINE')}">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            <span><strong th:text="${tableau.stagesTermines}">0</strong> Stages terminés</span>
+        </a>
+    </section>
+
+    <div class="grille-dashboard">
+        <section class="carte">
+            <h2 class="carte-titre">Stages par statut</h2>
+            <ul class="repartition">
+                <li th:each="part : ${tableau.repartition}">
+                    <a th:href="@{/stages(statut=${part.statut.name()})}"
+                       th:title="|${part.statut.libelle} : ${part.nombre} stage(s), ${part.pourcentage} %|">
+                        <span class="repartition-nom"><i class="bi" th:classappend="${part.statut.icone}" aria-hidden="true"></i>
+                            <span th:text="${part.statut.libelle}">Statut</span></span>
+                        <span class="repartition-piste"><span th:class="|barre-${part.statut.couleur}|"
+                              th:style="|width: ${part.pourcentage}%|"></span></span>
+                        <span class="repartition-valeur"><strong th:text="${part.nombre}">0</strong>
+                            <small th:text="|${part.pourcentage} %|">0 %</small></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <section class="carte">
+            <h2 class="carte-titre">Actions rapides</h2>
+            <div class="actions-rapides">
+                <a th:href="@{/etudiants/ajouter}"><i class="bi bi-person-plus" aria-hidden="true"></i> Ajouter un étudiant</a>
+                <a th:href="@{/affectations/ajouter}"><i class="bi bi-person-check" aria-hidden="true"></i> Affecter un encadrant</a>
+                <a th:href="@{/observations/ajouter}"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Ajouter une observation</a>
+                <a th:href="@{/livrables/ajouter}"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i> Ajouter un livrable</a>
+            </div>
+        </section>
+
+        <section class="carte">
+            <h2 class="carte-titre">Activité récente <a th:href="@{/stages/suivi}">Voir les suivis</a></h2>
+            <p class="vide-court" th:if="${#lists.isEmpty(tableau.activites)}">Aucune activité pour le moment.</p>
+            <ol th:replace="~{fragments/elements :: chronologie(${tableau.activites}, true)}"></ol>
+        </section>
+
+        <section class="carte">
+            <h2 class="carte-titre">Réunions récentes et à venir <a th:href="@{/reunions}">Tout voir</a></h2>
+            <p class="vide-court" th:if="${#lists.isEmpty(tableau.reunions)}">Aucune réunion enregistrée.</p>
+            <ul class="liste-lignes">
+                <li th:each="r : ${tableau.reunions}">
+                    <div>
+                        <a class="lien-fort" th:href="@{/reunions/{id}(id=${r.id})}" th:text="${r.sujet}">Sujet</a>
+                        <small class="sous-ligne"
+                               th:text="|${r.etudiantNom}, ${#temporals.format(r.dateHeure, 'd MMMM à HH:mm')}|">Date</small>
+                    </div>
+                    <span th:replace="~{fragments/elements :: badge(${r.statut})}"></span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+</body>
+</html>

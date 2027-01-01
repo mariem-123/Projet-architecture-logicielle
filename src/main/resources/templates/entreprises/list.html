@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Entreprises', ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-primary" th:href="@{/entreprises/ajouter}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter une entreprise</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete('Entreprises', 'Les entreprises qui accueillent les stagiaires.',
+        null, ~{::actions})}"></div>
+
+    <form class="carte filtres" method="get" th:action="@{/entreprises}">
+        <div th:replace="~{fragments/liste :: recherche('Nom, secteur ou responsable')}"></div>
+        <div th:replace="~{fragments/liste :: filtreTextes('ville', 'Ville', ${villes})}"></div>
+        <div th:replace="~{fragments/liste :: boutons}"></div>
+    </form>
+
+    <section class="carte carte-tableau">
+        <div th:replace="~{fragments/liste :: vide('bi-buildings', 'Aucune entreprise enregistrée.')}"></div>
+        <table class="table tableau" th:unless="${#lists.isEmpty(page.contenu)}">
+            <thead>
+            <tr>
+                <th scope="col">Entreprise</th>
+                <th scope="col">Ville</th>
+                <th scope="col">Responsable</th>
+                <th scope="col">Contact</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="entreprise : ${page.contenu}">
+                <td data-label="Entreprise">
+                    <a class="lien-fort" th:href="@{/entreprises/{id}(id=${entreprise.id})}" th:text="${entreprise.nom}">Entreprise</a>
+                    <small class="sous-ligne" th:text="${entreprise.secteur}">Détail</small>
+                </td>
+                <td data-label="Ville" th:text="${entreprise.ville}">Ville</td>
+                <td data-label="Responsable" th:text="${entreprise.responsable}">Responsable</td>
+                <td data-label="Contact">
+                    <span th:text="${entreprise.telephone}">Téléphone</span>
+                    <small class="sous-ligne" th:text="${entreprise.email}">E-mail</small>
+                </td>
+                <td class="cellule-actions">
+                    <div th:replace="~{fragments/elements :: actions(|/entreprises/${entreprise.id}|, ${entreprise.nom}, true)}"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:replace="~{fragments/liste :: pagination}"></div>
+    </section>
+</main>
+</body>
+</html>

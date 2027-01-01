@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page(${reunion.sujet}, ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <th:block th:replace="~{fragments/elements :: actionsDetails(|/reunions/${reunion.id}|, ${reunion.sujet})}"></th:block>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete(${reunion.sujet}, |Réunion de suivi avec ${reunion.etudiantNom}|,
+        @{/reunions}, ~{::actions})}"></div>
+    <section class="carte">
+        <h2 class="carte-titre">Informations</h2>
+        <dl class="fiche">
+            <div><dt>Date</dt><dd th:text="${#temporals.format(reunion.dateHeure, 'EEEE d MMMM yyyy')}">Date</dd></div>
+            <div><dt>Heure</dt><dd th:text="${#temporals.format(reunion.dateHeure, 'HH:mm')}">Heure</dd></div>
+            <div><dt>Lieu</dt><dd th:text="${reunion.lieu}">Lieu</dd></div>
+            <div><dt>Statut</dt><dd><span th:replace="~{fragments/elements :: badge(${reunion.statut})}"></span></dd></div>
+            <div><dt>Étudiant</dt><dd><a th:href="@{/etudiants/{id}(id=${reunion.etudiantId})}" th:text="${reunion.etudiantNom}">Étudiant</a></dd></div>
+            <div><dt>Encadrant</dt><dd th:text="${reunion.enseignantNom} ?: 'Non affecté'">Encadrant</dd></div>
+            <div><dt>Stage</dt><dd><a th:href="@{/stages/{id}(id=${reunion.stageId})}" th:text="${reunion.stageTitre}">Stage</a></dd></div>
+        </dl>
+    </section>
+    <section class="carte">
+        <h2 class="carte-titre">Notes</h2>
+        <p class="texte-libre" th:if="${reunion.notes}" th:text="${reunion.notes}">Notes</p>
+        <p class="vide-court" th:unless="${reunion.notes}">Aucune note. Modifiez la réunion pour ajouter un compte rendu.</p>
+    </section>
+</main>
+</body>
+</html>

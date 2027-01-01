@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Gestion des stages">
+    <rect width="48" height="48" rx="11" fill="#2b62b3"/>
+    <path d="M24 12 7 19.500l17 7.500 17-7.500z" fill="#fff"/>
+    <path d="M14 25v7.500c0 2.500 4.500 4.500 10 4.500s10-2 10-4.500V25l-10 4.500z" fill="#c9dcf7"/>
+    <path d="M38.500 21v10" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="barre-haut" th:fragment="navbar">
+    <button class="btn btn-icone d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuLateral"
+            aria-controls="menuLateral" aria-label="Ouvrir le menu">
+        <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <!--/* Recherche globale : ouvre la liste des étudiants filtrée. */-->
+    <form class="barre-recherche" role="search" th:action="@{/etudiants}" method="get">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input class="form-control" type="search" name="q" placeholder="Rechercher un étudiant"
+               aria-label="Rechercher un étudiant">
+    </form>
+    <div class="dropdown ms-auto">
+        <button class="btn-profil" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                aria-label="Ouvrir le menu du profil">
+            <span class="pastille" aria-hidden="true">CD</span>
+            <span class="d-none d-md-inline">Compte démo</span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li class="px-3 py-2">
+                <strong class="d-block">Compte démo</strong>
+                <small class="text-secondary">Administrateur pédagogique</small>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form th:action="@{/deconnexion}" method="post">
+                    <button class="dropdown-item" type="submit">
+                        <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Se déconnecter
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</header>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page((${idModifie} ? 'Modifier la réunion' : 'Planifier une réunion'), ~{::main})}">
+<body>
+<main>
+    <th:block th:with="retour=${idModifie} ? @{/reunions/{id}(id=${idModifie})} : @{/reunions}">
+    <div th:replace="~{fragments/page-header :: entete((${idModifie} ? 'Modifier la réunion' : 'Planifier une réunion'), 'Les champs marqués d’un astérisque sont obligatoires.',
+        ${retour}, ~{})}"></div>
+
+    <form class="carte formulaire" method="post" th:object="${form}"
+          th:action="${idModifie} ? @{/reunions/{id}/modifier(id=${idModifie})} : @{/reunions/ajouter}">
+        <div th:replace="~{fragments/formulaire :: erreurs}"></div>
+        <div class="row g-3">
+            <div class="col-12">
+                <div th:replace="~{fragments/formulaire :: liste('stageId', 'Stage concerné', ${stages}, true)}"></div>
+            </div>
+            <div class="col-12">
+                <div th:replace="~{fragments/formulaire :: champ('sujet', 'Sujet', 'text', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('dateHeure', 'Date et heure', 'datetime-local', true, '')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: champ('lieu', 'Lieu', 'text', true, 'Salle, bureau ou visioconférence')}"></div>
+            </div>
+            <div class="col-md-6">
+                <div th:replace="~{fragments/formulaire :: listeStatuts('statut', 'Statut', ${statuts}, true)}"></div>
+            </div>
+            <div class="col-12">
+                <div th:replace="~{fragments/formulaire :: zone('notes', 'Notes', false, 'Ordre du jour ou compte rendu')}"></div>
+            </div>
+        </div>
+        <div th:replace="~{fragments/formulaire :: boutons(${retour}, 'Enregistrer')}"></div>
+    </form>
+    </th:block>
+</main>
+</body>
+</html>

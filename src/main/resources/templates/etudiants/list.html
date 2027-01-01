@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: page('Étudiants', ~{::main})}">
+<body>
+<main>
+    <th:block th:if="${false}">
+        <th:block th:fragment="actions">
+            <a class="btn btn-primary" th:href="@{/etudiants/ajouter}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Ajouter un étudiant</a>
+        </th:block>
+    </th:block>
+    <div th:replace="~{fragments/page-header :: entete('Étudiants', 'Rechercher, ajouter et suivre les étudiants en stage.',
+        null, ~{::actions})}"></div>
+
+    <form class="carte filtres" method="get" th:action="@{/etudiants}">
+        <div th:replace="~{fragments/liste :: recherche('Nom, e-mail ou numéro')}"></div>
+        <div th:replace="~{fragments/liste :: filtreTextes('specialite', 'Spécialité', ${specialites})}"></div>
+        <div th:replace="~{fragments/liste :: filtreTextes('niveau', 'Niveau', ${niveaux})}"></div>
+        <div th:replace="~{fragments/liste :: filtreStatuts('statut', 'Stage', ${statuts})}"></div>
+        <div th:replace="~{fragments/liste :: boutons}"></div>
+    </form>
+
+    <section class="carte carte-tableau">
+        <div th:replace="~{fragments/liste :: vide('bi-mortarboard', 'Aucun étudiant enregistré.')}"></div>
+        <table class="table tableau" th:unless="${#lists.isEmpty(page.contenu)}">
+            <thead>
+            <tr>
+                <th scope="col">Étudiant</th>
+                <th scope="col">Numéro</th>
+                <th scope="col">Spécialité</th>
+                <th scope="col">Niveau</th>
+                <th scope="col">Stage</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="etudiant : ${page.contenu}">
+                <td data-label="Étudiant">
+                    <a class="personne" th:href="@{/etudiants/{id}(id=${etudiant.id})}">
+                        <span class="pastille" aria-hidden="true" th:text="${etudiant.initiales()}">AB</span>
+                        <span><strong th:text="${etudiant.nomComplet()}">Nom</strong>
+                            <small th:text="${etudiant.email}">Détail</small></span>
+                    </a>
+                </td>
+                <td data-label="Numéro" th:text="${etudiant.numeroEtudiant}">Numéro</td>
+                <td data-label="Spécialité" th:text="${etudiant.specialite}">Spécialité</td>
+                <td data-label="Niveau" th:text="${etudiant.niveau}">Niveau</td>
+                <td data-label="Stage"><span th:replace="~{fragments/elements :: badge(${etudiant.statutStage})}"></span></td>
+                <td class="cellule-actions">
+                    <div th:replace="~{fragments/elements :: actions(|/etudiants/${etudiant.id}|, ${etudiant.nomComplet()}, true)}"></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div th:replace="~{fragments/liste :: pagination}"></div>
+    </section>
+</main>
+</body>
+</html>

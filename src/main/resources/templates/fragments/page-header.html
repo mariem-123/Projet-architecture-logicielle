@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* actions : fragment de boutons, ou ~{} s'il n'y en a pas. retour : adresse, ou null. */-->
+<div class="entete-page" th:fragment="entete(titre, sousTitre, retour, actions)">
+    <div>
+        <a class="lien-retour" th:if="${retour}" th:href="${retour}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour
+        </a>
+        <h1 th:text="${titre}">Titre</h1>
+        <p th:if="${sousTitre}" th:text="${sousTitre}">Sous-titre</p>
+    </div>
+    <div class="entete-actions"><th:block th:replace="${actions}"></th:block></div>
+</div>
+</body>
+</html>
